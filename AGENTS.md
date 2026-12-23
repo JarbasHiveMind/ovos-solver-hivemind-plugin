@@ -20,7 +20,7 @@ uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
 
 ## Rules
 
-- `get_spoken_answer` returns `None` when it has no answer, so the next solver can try.
+- `get_spoken_answer` must return `None` when it has no answer, so the next solver can try. With a closed connection it raises `RuntimeError`.
 - The solver connects with the identity of the application `ovos-solver-hivemind-plugin`. A test enforces it.
 - Credentials come from the identity file only. Never read them from `config`, and never log them.
 - The entry point group is `opm.solver.question`. A test forbids `neon.plugin.solver`.

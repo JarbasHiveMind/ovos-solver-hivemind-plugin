@@ -21,10 +21,17 @@ The plugin registers `ovos-solver-hivemind-plugin` in the `opm.solver.question` 
 }
 ```
 
-On the machine of the persona server, [save the identity](configuration.md#identity). Then install and start the server, with Python 3.11 or later:
+The HiveMind server must have a client for the persona server, with permission for `recognizer_loop:utterance`. Do the steps of [On the server](../README.md#on-the-server). Then, on the machine of the persona server, install the packages with Python 3.11 or later:
 
 ```bash
+uv venv
+. .venv/bin/activate
 uv pip install --prerelease=allow ovos-solver-hivemind-plugin ovos-persona-server
+```
+
+This install gives the `hivemind-client` command. Use it to [save the identity](configuration.md#identity). Then start the persona server:
+
+```bash
 ovos-persona-server --persona hive.json
 ```
 
@@ -58,6 +65,7 @@ When `context` has a `session`, the solver sends that session with the question.
 ## Limits
 
 - `connect()` waits for the handshake. While the server is down, the call does not return.
+- When the client sees that the connection to the server is closed, `get_spoken_answer` raises `RuntimeError` until the client connects again. It does not return `None` in this condition.
 - Use one solver object for one question at a time. Two questions at the same time share one answer buffer.
 - The solver collects each `speak` that reaches its client during the wait. It does not compare the session of a `speak` with the question.
 - `get_spoken_answer` does not accept the `lang` and `units` arguments of the OVOS solver base class. A call with them raises `TypeError`. Use `spoken_answer`, or put the language in [`context`](configuration.md#language).

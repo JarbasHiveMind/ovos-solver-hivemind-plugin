@@ -62,7 +62,10 @@ With `null` in a ping setting, `hivemind-bus-client` selects the value. Keep the
 
 `spoken_answer` is the method of the OVOS solver base class, and it has a `lang` argument. `spoken_answer(query, lang="pt-pt")` sends that language.
 
-With no `lang`, `spoken_answer` runs the language detection plugin of the OVOS configuration on a query of two or more words. The default plugin, `ovos-lang-detector-plugin-server`, sends the text to a public translate server. The call raises an error when no server answers. Give `lang` to skip the detection.
+With no `lang`, `spoken_answer` runs the language detection plugin of the OVOS configuration. The default plugin, `ovos-lang-detector-plugin-server`, sends the text to a public translate server. Give `lang` to skip the detection.
+
+- For a query that you give by position, the detection runs only when the query has two or more words. The call raises an error when no server answers.
+- For a query that you give as `query=`, the detection runs for one word too. When it fails, the log shows the error, and the solver uses the `lang` setting.
 
 ---
 [Home](index.md) · [Solver integration →](solver-integration.md)
