@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.12a1](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/tree/0.0.12a1) (2026-12-23)
+
+[Full Changelog](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/compare/0.0.11a1...0.0.12a1)
+
+**Merged pull requests:**
+
+- fix: the solver has an identity of its own application name [\#38](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/pull/38) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.11a1](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/tree/0.0.11a1) (2026-11-13)
 
 [Full Changelog](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/compare/0.0.10a1...0.0.11a1)

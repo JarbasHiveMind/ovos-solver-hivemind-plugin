@@ -1,4 +1,5 @@
 from hivemind_bus_client import HiveMessageBusClient
+from hivemind_bus_client.identity import NodeIdentity
 from ovos_bus_client.message import Message
 from ovos_plugin_manager.templates.language import LanguageDetector, LanguageTranslator
 from ovos_plugin_manager.templates.solvers import QuestionSolver
@@ -31,7 +32,8 @@ class HiveMindSolver(QuestionSolver):
         self.hm = hm
 
     def connect(self):
-        """assume identity set beforehand, eg via `hivemind-client set-identity`
+        """assume identity set beforehand, eg via
+        `hivemind-client --app ovos-solver-hivemind-plugin set-identity`
 
         Keepalive websocket pings are enabled by default (10s interval / 5s
         timeout) so the connection survives gaps between queries. Hub
@@ -44,8 +46,10 @@ class HiveMindSolver(QuestionSolver):
         useragent = self.config.get("useragent", "ovos-hivemind-solver")
         ping_interval = self.config.get("websocket_ping_interval", 10)
         ping_timeout = self.config.get("websocket_ping_timeout", 5)
+        identity = NodeIdentity(app_name="ovos-solver-hivemind-plugin")
         try:
             self.hm = HiveMessageBusClient(useragent=useragent,
+                                            identity=identity,
                                             websocket_ping_interval=ping_interval,
                                             websocket_ping_timeout=ping_timeout)
         except TypeError as e:
@@ -61,7 +65,7 @@ class HiveMindSolver(QuestionSolver):
                         "websocket keepalive kwargs, connection may be "
                         "dropped by the hub during idle periods; "
                         "please upgrade hivemind_bus_client")
-            self.hm = HiveMessageBusClient(useragent=useragent)
+            self.hm = HiveMessageBusClient(useragent=useragent, identity=identity)
         self.hm.connect(site_id=self.config.get("site_id"))
         self.hm.on_mycroft("speak", self._receive_answer)
         self.hm.on_mycroft("ovos.utterance.handled", self._end_of_response)
