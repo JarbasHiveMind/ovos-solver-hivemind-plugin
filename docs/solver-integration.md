@@ -69,7 +69,7 @@ When `context` has a `session`, the solver sends that session with the question.
 - After the client stops its connection, `get_spoken_answer` raises `ValueError`. The client stops after `solver.hm.close()`, a refused identity or a changed server key. Make a new solver to ask again.
 - Use one solver object for one question at a time. Two questions at the same time share one answer buffer.
 - The solver collects each `speak` that reaches its client during the wait. It does not compare the session of a `speak` with the question.
-- `get_spoken_answer` does not accept the `lang` and `units` arguments of the OVOS solver base class. A call with them raises `TypeError`. Use `spoken_answer`, or put the language in [`context`](configuration.md#language).
+- `get_spoken_answer` does not accept the `lang` and `units` arguments of the OVOS solver base class. A call with `lang=` or `units=` raises `TypeError`. The second positional argument is `context` and the third is `timeout`, so do not give a language or units by position. Use `spoken_answer`, or put the language in [`context`](configuration.md#language).
 
 ## An open connection
 
