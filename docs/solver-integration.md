@@ -1,27 +1,38 @@
 # Solver integration
 <!-- agent-hint
-covers: how to use the solver in a persona and how it collects an answer
+covers: how to use the solver in a persona, how it collects an answer and its limits
 source: ovos_hivemind_solver/__init__.py
 generated: no
-verify: python3 -c 'import re,json,pathlib;t=pathlib.Path("docs/solver-integration.md").read_text();[json.loads(b) for b in re.findall(r"^```json\n(.*?)^```",t,re.S|re.M)];[compile(b,"x","exec") for b in re.findall(r"^```python\n(.*?)^```",t,re.S|re.M)]' && grep -q 'ovos.utterance.handled' ovos_hivemind_solver/__init__.py
+verify: python3 -c 'import re,json,pathlib;t=pathlib.Path("docs/solver-integration.md").read_text();[json.loads(b) for b in re.findall(r"^```json\n(.*?)^```",t,re.S|re.M)]' && grep -q 'ovos.utterance.handled' ovos_hivemind_solver/__init__.py && grep -q 'timeout=5' ovos_hivemind_solver/__init__.py
 see: index.md
 -->
 
-This page puts the solver in a persona and states how long it waits.
+This page puts the solver in a persona, tells how it collects an answer and lists its limits.
 
 ## In a persona
+
+The plugin registers `ovos-solver-hivemind-plugin` in the `opm.solver.question` entry point group. Save this persona as `hive.json`:
 
 ```json
 {
   "name": "HiveMind",
-  "solvers": ["ovos-solver-hivemind-plugin"],
+  "handlers": ["ovos-solver-hivemind-plugin"],
   "ovos-solver-hivemind-plugin": {"autoconnect": true}
 }
 ```
 
-Start a server for it with `ovos-persona-server --persona hive.json`. The plugin is in the `opm.solver.question` entry point group.
+On the machine of the persona server, [save the identity](configuration.md#identity). Then install and start the server, with Python 3.11 or later:
 
-## How an answer is collected
+```bash
+uv pip install --prerelease=allow ovos-solver-hivemind-plugin ovos-persona-server
+ovos-persona-server --persona hive.json
+```
+
+The persona gives this solver only the last message of a chat.
+
+Without `"autoconnect": true`, the persona gets no answer from this solver, and the log shows `not connected to HiveMind`.
+
+## How the solver collects an answer
 
 ```mermaid
 sequenceDiagram
@@ -36,19 +47,24 @@ sequenceDiagram
     S-->>A: the speak texts, one on each line
 ```
 
-- The solver waits `timeout` seconds, 5 by default, for the answer to start. `timeout` is a parameter of `get_spoken_answer`.
-- After a `speak`, it waits 5 more seconds, and again after each further `speak`.
+- The solver waits up to `timeout` seconds, 5 by default. `timeout` is a parameter of `get_spoken_answer`.
 - `ovos.utterance.handled` ends the wait.
+- When a `speak` arrives but `ovos.utterance.handled` does not, the solver waits 5 more seconds after that time. It does this again after each of these waits that gets a `speak`.
 - With no `speak`, the result is `None`, so a chain of solvers can try the next one.
-- The result is also `None` when the client may not send `recognizer_loop:utterance`.
+- `spoken_answer` and a persona use the default `timeout`.
 
-`connect()` waits until the server answers the handshake. A server that is down holds the call.
+When `context` has a `session`, the solver sends that session with the question.
 
-A persona or program that has a solver with no `connect()` call gets `None`, and the log says `not connected to HiveMind`.
+## Limits
+
+- `connect()` waits for the handshake. While the server is down, the call does not return.
+- Use one solver object for one question at a time. Two questions at the same time share one answer buffer.
+- The solver collects each `speak` that reaches its client during the wait. It does not compare the session of a `speak` with the question.
+- `get_spoken_answer` does not accept the `lang` and `units` arguments of the OVOS solver base class. A call with them raises `TypeError`. Use `spoken_answer`, or put the language in [`context`](configuration.md#language).
 
 ## An open connection
 
-`solver.bind(client)` stores a `HiveMessageBusClient` that is already open. A solver with a bound client gets no answer, because `bind` does not listen for `speak` ([issue 36](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/issues/36)). Use `connect()`.
+`solver.bind(client)` stores a `HiveMessageBusClient` that is already open. `bind` does not listen for `speak`, so the solver gets no answer through this client ([issue 36](https://github.com/JarbasHiveMind/ovos-solver-hivemind-plugin/issues/36)). Use `connect()`.
 
 ---
 [← Configuration](configuration.md) · [Home](index.md)
